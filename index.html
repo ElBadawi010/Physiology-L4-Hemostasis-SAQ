@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Written Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 750px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.02); }
+        .btn-yes { background: var(--success); width: 45%; margin: 5px; }
+        .btn-no { background: var(--error); width: 45%; margin: 5px; }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.6; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 12px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+        
+        .essay-area { width: 95%; height: 150px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: inherit; font-size: 1rem; margin-bottom: 15px; resize: vertical; background: #fafafa; }
+        .essay-area:focus { border-color: var(--primary); outline: none; background: #fff; }
+        
+        .model-answer-box { display: none; background: #e8f4f8; border-left: 5px solid var(--primary); padding: 20px; margin-top: 20px; text-align: left; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Written Exam</h3>
+        <p>20 Questions | Based ONLY on Lecture Notes</p>
+        <p style="font-size:0.8rem; color:#777;">90 Seconds per Question</p>
+        <button class="btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <span id="q-type" class="badge">Question Type</span>
+        <div class="question-box" id="question-text"></div>
+        
+        <textarea class="essay-area" id="user-input" placeholder="Type your answer here... (Self-check mode)"></textarea>
+        
+        <button id="show-model-btn" class="btn" onclick="showModelAnswer()">👁️ Show Model Answer</button>
+        
+        <div id="model-answer-display" class="model-answer-box">
+            <strong>📝 Model Answer (From Lecture):</strong><br>
+            <span id="model-text"></span>
+        </div>
+        
+        <div id="self-grade-section" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <p style="font-weight:600; margin-bottom:10px;">Compare your answer. Did you get the key points?</p>
+            <div style="display:flex; justify-content:center;">
+                <button class="btn btn-yes" onclick="grade(true)">✅ Yes (Correct)</button>
+                <button class="btn btn-no" onclick="grade(false)">❌ No (Incorrect)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI: FILL THIS ARRAY WITH 20 QUESTIONS
+    // RESTRICTION: USE ONLY INFO FROM THE FILE
+    // ==========================================
+    const quizTitle = "Physiologic Bases of Hemostatic Mechanisms";
+
+    const essayQuestions = [
+        { 
+           question: "State the normal range of the number of leukocytes per mm3.", 
+           modelAnswer: "4000 - 11,000 /mm3", 
+           type: "State" 
+        },
+        { 
+           question: "Define Neutrophilia and state the condition in which it primarily occurs.", 
+           modelAnswer: "Neutrophilia is higher values of neutrophils (> 60-70%). It occurs in bacterial infection.", 
+           type: "Define & Clinical" 
+        },
+        { 
+           question: "Enumerate the conditions that cause Eosinophilia (values > 5%).", 
+           modelAnswer: "1. Allergy\n2. Parasitic infection", 
+           type: "Enumerate" 
+        },
+        { 
+           question: "List the conditions associated with Lymphocytosis.", 
+           modelAnswer: "1. Viral infection\n2. Lymphoma\n3. Leukemia", 
+           type: "List" 
+        },
+        { 
+           question: "Define Thrombocytopenia and state the specific value below which it is diagnosed.", 
+           modelAnswer: "Thrombocytopenia is called when platelet values are lower than 150,000 /mm3.", 
+           type: "Define" 
+        },
+        { 
+           question: "List the three mechanisms (stages) of Hemostasis in order.", 
+           modelAnswer: "1. Vascular Spasm\n2. Platelet Plug Formation\n3. Blood clotting (Coagulation)", 
+           type: "List" 
+        },
+        { 
+           question: "Explain the mechanism of Vascular Spasm immediately after injury.", 
+           modelAnswer: "It is vasoconstriction caused by chemical substances e.g. serotonin and thromboxane A2.", 
+           type: "Explain" 
+        },
+        { 
+           question: "Enumerate the two main importances of vascular spasm.", 
+           modelAnswer: "1. Reduces the flow of blood from the ruptured vessel.\n2. Slows the blood flow in vessel which help other hemostatic mechanisms to occur.", 
+           type: "Enumerate" 
+        },
+        { 
+           question: "What is the specific function/importance of the Platelet Plug?", 
+           modelAnswer: "It closes the minute ruptures in very small vessels.", 
+           type: "Short Note" 
+        },
+        { 
+           question: "Explain how Salicylates (Aspirin) affect the hemostatic mechanism.", 
+           modelAnswer: "Aspirin can inhibit Thromboxane A2 formation and so inhibits platelets activation and aggregation.", 
+           type: "Explain Mechanism" 
+        },
+        { 
+           question: "Outline the Extrinsic Pathway sequence starting from tissue trauma up to Factor X activation.", 
+           modelAnswer: "Tissue trauma -> Factor III -> Factor VII -> Factor VIIa -> Factor X -> Factor Xa", 
+           type: "Outline Pathway" 
+        },
+        { 
+           question: "What specific event triggers the Intrinsic Pathway?", 
+           modelAnswer: "Contact with collagen of injured vessel.", 
+           type: "Short Note" 
+        },
+        { 
+           question: "List the sequence of clotting factors activated in the Intrinsic Pathway before Factor X.", 
+           modelAnswer: "Factor XII -> XIIa -> Factor XI -> XIa -> Factor IX -> IXa (leads to X)", 
+           type: "List Sequence" 
+        },
+        { 
+           question: "Enumerate the components required to form the 'Prothrombin Activator' complex.", 
+           modelAnswer: "1. Active Factor X\n2. Factor V\n3. Ca++\n4. Phospholipids", 
+           type: "Enumerate" 
+        },
+        { 
+           question: "Describe the nature and site of formation of most clotting factors.", 
+           modelAnswer: "Most of them are plasma proteins (globulin) formed in the liver.", 
+           type: "Describe" 
+        },
+        { 
+           question: "List the Vitamin K-dependent clotting factors.", 
+           modelAnswer: "Factors II, VII, IX, and X.", 
+           type: "List" 
+        },
+        { 
+           question: "Contrast the time required for clot development in severe trauma versus minor trauma.", 
+           modelAnswer: "Severe trauma: 15 to 20 seconds.\nMinor trauma: 1 to 2 minutes.", 
+           type: "Compare" 
+        },
+        { 
+           question: "Describe the final steps of coagulation starting from the action of Prothrombin activator.", 
+           modelAnswer: "1. Prothrombin activator converts prothrombin into thrombin.\n2. Thrombin converts fibrinogen into fibrin threads.\n3. Stabilization of clot by factor XIII.", 
+           type: "Describe" 
+        },
+        { 
+           question: "Define Monocytosis and state when it occurs.", 
+           modelAnswer: "Monocytosis is higher values of monocytes. It occurs in chronic infections.", 
+           type: "Define" 
+        },
+        { 
+           question: "State the normal percentage of Basophils and the condition associated with Basophilia.", 
+           modelAnswer: "Normal percentage: 0-1%.\nBasophilia occurs in cases of allergy.", 
+           type: "State & Clinical" 
+        }
+    ];
+    // ==========================================
+
+    let currentIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 90; // 90 seconds per question
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= essayQuestions.length) {
+            showResults();
+            return;
+        }
+        
+        // Reset UI
+        document.getElementById('model-answer-display').style.display = 'none';
+        document.getElementById('self-grade-section').style.display = 'none';
+        document.getElementById('show-model-btn').style.display = 'inline-block';
+        document.getElementById('user-input').value = "";
+        
+        const q = essayQuestions[currentIndex];
+        document.getElementById('q-type').innerText = q.type;
+        document.getElementById('question-text').innerText = (currentIndex + 1) + ". " + q.question;
+        document.getElementById('progress').style.width = ((currentIndex / essayQuestions.length) * 100) + "%";
+        
+        startTimer();
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                showModelAnswer(); // Auto-show answer on timeout
+            }
+        }, 1000);
+    }
+
+    function showModelAnswer() {
+        clearInterval(timer);
+        const q = essayQuestions[currentIndex];
+        document.getElementById('model-text').innerText = q.modelAnswer;
+        document.getElementById('model-answer-display').style.display = 'block';
+        document.getElementById('self-grade-section').style.display = 'block';
+        document.getElementById('show-model-btn').style.display = 'none';
+    }
+
+    function grade(isCorrect) {
+        if (isCorrect) {
+            score++;
+            playSound('correct');
+        } else {
+            playSound('wrong');
+        }
+        currentIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / essayQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the Written Exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${essayQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
